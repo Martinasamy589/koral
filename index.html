@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نظام الحضور</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    h2 {
+      text-align: center;
+      color: white;
+      font-size: 2.5em;
+      margin-bottom: 30px;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+
+    /* صفحة اختيار الأسماء */
+    .names-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .name-card {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      text-align: center;
+      font-size: 1.3em;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .name-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    /* صفحة الشخص */
+    .person-page {
+      display: none;
+    }
+
+    .person-card {
+      background: white;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      margin-bottom: 30px;
+    }
+
+    .person-name {
+      font-size: 2em;
+      color: #667eea;
+      margin-bottom: 30px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .options-container {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .option-btn {
+      padding: 20px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.3em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: bold;
+      color: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .btn-attend {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    }
+
+    .btn-absent {
+      background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+    }
+
+    .btn-tasks {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+
+    .option-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+
+    .option-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* إحصائيات */
+    .stats-card {
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+
+    .stats-title {
+      font-size: 1.5em;
+      color: #333;
+      margin-bottom: 20px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 20px;
+      border-radius: 12px;
+      color: white;
+      font-weight: bold;
+    }
+
+    .stat-attend {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+    }
+
+    .stat-absent {
+      background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+    }
+
+    .stat-tasks {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+
+    .stat-value {
+      font-size: 2.5em;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      font-size: 1em;
+      opacity: 0.9;
+    }
+
+    .back-btn {
+      background: white;
+      color: #667eea;
+      padding: 15px 30px;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1em;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 20px;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+      transition: all 0.3s ease;
+    }
+
+    .back-btn:hover {
+      background: #667eea;
+      color: white;
+      transform: scale(1.05);
+    }
+
+    .loading {
+      text-align: center;
+      color: white;
+      font-size: 1.2em;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      h2 {
+        font-size: 1.8em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- صفحة اختيار الأسماء -->
+    <div id="homePage">
+      <h2>📋 سجل الحضور</h2>
+      <div class="names-grid">
+        <div class="name-card" onclick="showPerson('ماريا')">ماريا</div>
+        <div class="name-card" onclick="showPerson('موريس')">موريس</div>
+        <div class="name-card" onclick="showPerson('ليديا')">ليديا</div>
+        <div class="name-card" onclick="showPerson('عبود')">عبود</div>
+        <div class="name-card" onclick="showPerson('ماجد')">ماجد</div>
+        <div class="name-card" onclick="showPerson('مارينا')">مارينا</div>
+        <div class="name-card" onclick="showPerson('مارتينا')">مارتينا</div>
+        <div class="name-card" onclick="showPerson('ديفيد')">ديفيد</div>
+        <div class="name-card" onclick="showPerson('فادي')">فادي</div>
+        <div class="name-card" onclick="showPerson('مهرائيل')">مهرائيل</div>
+        <div class="name-card" onclick="showPerson('مريم')">مريم</div>
+        <div class="name-card" onclick="showPerson('فيرونيا')">فيرونيا</div>
+      </div>
+    </div>
+
+    <!-- صفحة الشخص -->
+    <div id="personPage" class="person-page">
+      <h2>تسجيل الحضور</h2>
+      <div class="person-card">
+        <div class="person-name" id="personName"></div>
+        
+        <div class="options-container">
+          <button class="option-btn btn-attend" onclick="sendData('حضور')">
+            ✓ حضور
+          </button>
+          <button class="option-btn btn-absent" onclick="sendData('غياب')">
+            ✗ غياب
+          </button>
+          <button class="option-btn btn-tasks" onclick="sendData('تاسكات')">
+            📝 تاسكات
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-card">
+        <div class="stats-title">📊 الإحصائيات</div>
+        <div id="statsContent" class="loading">جاري تحميل الإحصائيات...</div>
+      </div>
+
+      <button class="back-btn" onclick="goBack()">← رجوع للقائمة</button>
+    </div>
+  </div>
+
+  <script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbyvaPTtiEc87TJTzUrvOY1lY2uf7pMKz-C7XbUIBDGsaSLgwUw_a5-4b5fZzAs1sf7lAw/exec";
+    let currentName = '';
+
+    function showPerson(name) {
+      currentName = name;
+      document.getElementById('homePage').style.display = 'none';
+      document.getElementById('personPage').style.display = 'block';
+      document.getElementById('personName').textContent = name;
+      fetchStats(name);
+    }
+
+    function goBack() {
+      document.getElementById('homePage').style.display = 'block';
+      document.getElementById('personPage').style.display = 'none';
+      currentName = '';
+    }
+
+    function sendData(status) {
+      if (!currentName) return;
+      
+      const btn = event.target;
+      btn.disabled = true;
+      btn.textContent = 'جاري التسجيل...';
+      
+      fetch(WEB_APP_URL, {
+        method: "POST",
+        body: new URLSearchParams({ 
+          name: currentName, 
+          status: status 
+        })
+      })
+      .then(r => r.text())
+      .then(() => {
+        btn.disabled = false;
+        btn.textContent = status === 'حضور' ? '✓ حضور' : 
+                          status === 'غياب' ? '✗ غياب' : '📝 تاسكات';
+        
+        // عرض رسالة نجاح
+        const originalBg = btn.style.background;
+        btn.style.background = '#4CAF50';
+        btn.textContent = '✓ تم التسجيل';
+        
+        setTimeout(() => {
+          btn.style.background = originalBg;
+          btn.textContent = status === 'حضور' ? '✓ حضور' : 
+                            status === 'غياب' ? '✗ غياب' : '📝 تاسكات';
+        }, 1500);
+        
+        fetchStats(currentName);
+      })
+      .catch(e => {
+        btn.disabled = false;
+        btn.textContent = 'خطأ! حاول مرة أخرى';
+        console.error('Error:', e);
+      });
+    }
+
+    function fetchStats(name) {
+      document.getElementById('statsContent').innerHTML = '<div class="loading">جاري تحميل الإحصائيات...</div>';
+      
+      fetch(WEB_APP_URL + `?name=${encodeURIComponent(name)}`)
+        .then(r => r.json())
+        .then(data => {
+          document.getElementById('statsContent').innerHTML = `
+            <div class="stats-grid">
+              <div class="stat-item stat-attend">
+                <span class="stat-value">${data.attend}%</span>
+                <span class="stat-label">حضور</span>
+              </div>
+              <div class="stat-item stat-absent">
+                <span class="stat-value">${data.absent}%</span>
+                <span class="stat-label">غياب</span>
+              </div>
+              <div class="stat-item stat-tasks">
+                <span class="stat-value">${data.tasks}%</span>
+                <span class="stat-label">تاسكات</span>
+              </div>
+            </div>
+          `;
+        })
+        .catch(e => {
+          document.getElementById('statsContent').innerHTML = '<div class="loading" style="color: #eb3349;">خطأ في تحميل الإحصائيات</div>';
+          console.error('Stats Error:', e);
+        });
+    }
+  </script>
+</body>
+</html>
